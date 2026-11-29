@@ -1,0 +1,24 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('frontend/index.html','utf8'),elements=new Map();
+const el=id=>{if(!elements.has(id))elements.set(id,{dataset:{},value:'',hidden:true,textContent:'',setAttribute(){},addEventListener(){},querySelector(){return null}});return elements.get(id)};
+let success,failure,geoCalls=0,removed=0;
+const context=vm.createContext({$:el,t:key=>key,showKeyError:(e,k)=>{e.hidden=!k;e.textContent=k||''},syncButtons(){},hideResult(){},setTimeout(){},window:{isSecureContext:true},navigator:{geolocation:{getCurrentPosition(ok,fail){geoCalls++;success=ok;failure=fail}}},L:{divIcon:()=>({}),marker:()=>({addTo(){return this},on(){},setLatLng(){},getElement(){return null},dragging:{disable(){}}})},mockMap:{removeLayer(){removed++},setView(){},getZoom(){return 13}}});
+vm.runInContext("let busy=false,geoBusy=false,point=null,map=mockMap,marker=null,lastGeoError=null,mapError=null,pendingGeolocation=0; function render(){showKeyError($('geo-error'),lastGeoError)}"+html.slice(html.indexOf('function coordinateNumber('),html.indexOf('function validateForm(')),context);
+const run=s=>vm.runInContext(s,context);
+assert.equal(geoCalls,0);
+run('setPoint(27.52,41.69)');assert.equal(el('latitude').value,'27.520000');assert.equal(run('marker!==null'),true);
+el('address').value='Address';run('clearPoint()');assert.equal(el('address').value,'');assert.equal(run('point'),null);assert.equal(el('clear-location').hidden,true);assert.equal(removed,1);
+el('geolocate').onclick();success({coords:{latitude:27.5,longitude:41.7}});assert.equal(el('longitude').value,'41.700000');
+run('clearPoint()');el('geolocate').onclick();failure({code:1});assert.equal(el('geo-error').textContent,'geoDenied');assert.equal(run('point'),null);assert.equal(run('geoBusy'),false);
+el('geolocate').onclick();failure({code:3});assert.equal(run('lastGeoError'),'geoTimeout');
+el('geolocate').onclick();const stale=success;run('setPoint(25,45)');stale({coords:{latitude:10,longitude:20}});assert.equal(el('latitude').value,'25.000000');
+el('geolocate').onclick();const afterClear=success;run('clearPoint()');afterClear({coords:{latitude:10,longitude:20}});assert.equal(run('point'),null);
+assert(!html.includes("form.append('location'"));
+assert(html.includes('location?.lat.toFixed')||html.includes('location.lat.toFixed(6)'));
+console.log('PASS: manual point, marker, clear address/coordinates, geolocation success/denial/timeout, stale callbacks, location excluded from upload');
+
+context.icon=()=>'';context.decimal=String;context.i18n={ar:{categories:{}}};
+vm.runInContext("let lang='ar',correctionSaved=false,lastResult={data:{provider:'gemini',model:'test',label:'clean',categories:[],reason:'الصورة سليمة'},elapsed:1,location:{lat:27.5,lng:41.7,address:'عنوان التجربة'}}; function classify(d){return d.label;}"+html.slice(html.indexOf('function renderResult('),html.indexOf('async function runAnalysis(')),context);
+run('renderResult()');assert.equal(el('result-address').textContent,'عنوان التجربة');assert.equal(el('result-coordinates').textContent,'27.500000 , 41.700000');
+run('lastResult.location=null;renderResult()');assert.equal(el('result-address').textContent,'noLocation');assert.equal(el('result-coordinates').textContent,'');
+console.log('PASS: selected location and absent location render correctly with analysis results');
