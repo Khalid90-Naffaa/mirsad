@@ -11,7 +11,7 @@
 ![Leaflet](https://img.shields.io/badge/Leaflet-OpenStreetMap-199900?logo=leaflet&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-offline%20%26%20passing-brightgreen)
 
-[Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Deployment](#deployment) · [العربية](#نبذة-بالعربية)
+**[Live demo](https://mirsad-fri1.onrender.com)** · [Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Deployment](#deployment) · [العربية](#نبذة-بالعربية)
 
 <img src="assets/screenshots/desktop-full-en.png" alt="Mirsad web interface in English, dark mode" width="760">
 
@@ -144,6 +144,8 @@ On Windows you can instead run `setup_windows.ps1` once, then double-click `Star
 | `RASED_TRUST_PROXY` | `false` | Set `true` behind a trusted proxy (e.g. Render) |
 
 ## Deployment
+
+**Live demo:** https://mirsad-fri1.onrender.com (free tier: the first visit after a quiet period can take about a minute to wake up).
 
 The repository includes a [Render](https://render.com) blueprint (`render.yaml`):
 
