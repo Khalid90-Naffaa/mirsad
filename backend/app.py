@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from backend.gemini_classifier import GeminiClassifier, GeminiError
+from backend.reports import auth_router, router as reports_router
 
 # Decode images with Pillow before sending them to Gemini.
 IMAGE_OPEN = Image.open
@@ -106,7 +107,7 @@ app = FastAPI(title="Mirsad — مرصاد", version="0.2.0", lifespan=lifespan)
 @app.middleware("http")
 async def limit_prediction_body(request, call_next):
     # Limit the full streamed multipart body, including clients without Content-Length.
-    if request.url.path == "/api/predict" and request.method == "POST":
+    if request.url.path in {"/api/predict", "/api/reports"} and request.method == "POST":
         total = 0
         receive = request._receive
         async def bounded_receive():
@@ -124,6 +125,8 @@ async def limit_prediction_body(request, call_next):
         if length > MAX_UPLOAD_BYTES + 64 * 1024:
             return JSONResponse({"detail": "حجم الطلب كبير جدًا."}, status_code=413)
     return await call_next(request)
+app.include_router(reports_router)
+app.include_router(auth_router)
 app.mount("/static", StaticFiles(directory=ROOT / "frontend"), name="static")
 
 

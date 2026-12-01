@@ -23,3 +23,10 @@ services:
         value: "200"
       - key: RASED_TRUST_PROXY
         value: "true"
+      # Admin login for viewing all reports. Set both values yourself in the Render dashboard.
+      - key: RASED_ADMIN_EMAIL
+        sync: false
+      - key: RASED_ADMIN_PASSWORD
+        sync: false
+      # Note: the free plan has no persistent disk, so accounts and reports in data/ are reset
+      # on every deploy, restart or spin-down. Attach a disk and set RASED_DATA_DIR to keep them.

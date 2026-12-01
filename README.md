@@ -55,6 +55,7 @@ Every result comes with a short written reason. **The app never shows made-up co
 - **Mobile-first and accessible:** visible keyboard focus, strong contrast, reduced-motion support and SVG icons.
 - **Optional location:** "Use my location" (GPS), a manual map point you can move or clear, or no location at all.
 - **Clear states:** processing, errors and retry are all explicit and translated.
+- **Reports (accounts):** after an analysis, a signed-in user can submit the result as a report with the photo, location and a note, and see their own reports in a table. An admin account (configured on the server) sees every report.
 - **Cost protection:** per-device hourly limits and a daily cap protect the Gemini quota on the public demo.
 
 <p align="center">
@@ -66,7 +67,8 @@ Every result comes with a short written reason. **The app never shows made-up co
 ## Privacy by design
 
 - **The location never reaches Gemini.** Gemini receives only the image and the instructions; the location stays in the browser and is shown next to the result.
-- Images are processed in memory and are **not stored** on the server.
+- Analysed images are processed in memory and are **not stored**. A photo is saved only when the user chooses to submit a report; the saved copy is re-encoded, which strips EXIF metadata such as embedded GPS.
+- Account passwords are stored only as salted scrypt hashes, and session tokens only as SHA-256 hashes. Each user sees only their own reports.
 - The API key lives only on the server (`.env` or the hosting dashboard). It is never sent to the browser and never committed.
 - Text inside a photo is treated as image content, not as instructions to the model (prompt-injection guard).
 
@@ -113,6 +115,9 @@ render.yaml                    One-click deployment on Render
 | `GET /api/health` | Server and model readiness (does not analyze an image) |
 | `GET /api/status` | Same as health |
 | `POST /api/predict` | Analyze an image: multipart `file`, optional `location` JSON |
+| `POST /api/auth/register` · `POST /api/auth/login` | Create an account or sign in (returns a session token) |
+| `POST /api/reports` · `GET /api/reports` | Submit a report / list your reports (admin: all reports) |
+| `GET /api/reports/{id}/image` | Report photo (owner or admin only) |
 
 ## Getting started
 
@@ -142,6 +147,8 @@ On Windows you can instead run `setup_windows.ps1` once, then double-click `Star
 | `RASED_LIMIT_PER_HOUR` | `0` | Max analyses per device per hour (`0` = off) |
 | `RASED_LIMIT_PER_DAY` | `0` | Max analyses for the whole site per day (`0` = off) |
 | `RASED_TRUST_PROXY` | `false` | Set `true` behind a trusted proxy (e.g. Render) |
+| `RASED_ADMIN_EMAIL` / `RASED_ADMIN_PASSWORD` | — | Admin sign-in that can see all reports (set them yourself) |
+| `RASED_DATA_DIR` | `./data` | Where the SQLite database and report photos are stored |
 
 ## Deployment
 
@@ -169,6 +176,7 @@ These are integration and behavior tests, not an accuracy benchmark.
 
 - Accuracy depends on Gemini. The app was tested manually on real photos from every category, but there is no formal benchmark on a large labelled dataset.
 - It needs an internet connection (Gemini, web fonts and map tiles).
+- On Render's free plan the disk is not persistent, so accounts and reports in the live demo are reset on every deploy, restart or spin-down. A persistent disk (set `RASED_DATA_DIR`) or an external database is needed to keep them.
 - Usage limits are kept in memory and reset when the server restarts, which is fine for a single-instance demo.
 - Graffiti results only describe what is visible; they do not judge whether it is permitted.
 
